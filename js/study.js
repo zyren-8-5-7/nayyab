@@ -86,3 +86,90 @@ function renderAssignmentCard(a) {
     </div>
   `;
 }
+
+// --- MODALS ---
+
+function openAddAssignment() {
+  openModal(`
+    <h2 class="modal-title">New Assignment</h2>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="form-group">
+        <label class="input-label">Subject</label>
+        <div class="input-wrap"><input id="m-assign-subject" placeholder="e.g. Physics" /></div>
+      </div>
+      <div class="form-group">
+        <label class="input-label">Task/Title</label>
+        <div class="input-wrap"><input id="m-assign-title" placeholder="e.g. Lab Report" /></div>
+      </div>
+      <div class="form-group">
+        <label class="input-label">Due Date</label>
+        <div class="input-wrap"><input type="date" id="m-assign-date" /></div>
+      </div>
+      <button class="btn btn-primary btn-full" style="background:var(--accent-black); color:white; border-radius:30px; padding:16px;" onclick="submitAssignment()">Save Assignment</button>
+    </div>
+  `);
+}
+
+function openAddExam() {
+  openModal(`
+    <h2 class="modal-title">New Exam</h2>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="form-group">
+        <label class="input-label">Subject</label>
+        <div class="input-wrap"><input id="m-exam-subject" placeholder="e.g. Calculus" /></div>
+      </div>
+      <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="form-group">
+          <label class="input-label">Date</label>
+          <div class="input-wrap"><input type="date" id="m-exam-date" /></div>
+        </div>
+        <div class="form-group">
+          <label class="input-label">Time</label>
+          <div class="input-wrap"><input type="time" id="m-exam-time" /></div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" style="background:var(--secondary); color:white; border-radius:30px; padding:16px;" onclick="submitExam()">Add Exam</button>
+    </div>
+  `);
+}
+
+function submitAssignment() {
+  const subject = document.getElementById('m-assign-subject').value.trim();
+  const title = document.getElementById('m-assign-title').value.trim();
+  const dueDate = document.getElementById('m-assign-date').value || today();
+  if (!subject || !title) return showToast('Enter subject and title', 'error');
+  addAssignment({ subject, title, dueDate });
+  closeModal();
+  renderStudy();
+  renderHome();
+  showToast('Assignment added 📝');
+}
+
+function submitExam() {
+  const subject = document.getElementById('m-exam-subject').value.trim();
+  const date = document.getElementById('m-exam-date').value;
+  const time = document.getElementById('m-exam-time').value;
+  if (!subject || !date) return showToast('Enter subject and date', 'error');
+  addExam({ subject, date, time });
+  closeModal();
+  renderStudy();
+  renderHome();
+  showToast('Exam scheduled 🎓');
+}
+
+function toggleAssignment(id) {
+  const a = getAssignments().find(x => x.id === id);
+  if (a) { updateAssignment(id, { done: !a.done }); renderStudy(); renderHome(); }
+}
+
+function deleteAssignmentAction(id) {
+  deleteAssignment(id);
+  renderStudy();
+  renderHome();
+}
+
+function deleteExamAction(id) {
+  deleteExam(id);
+  renderStudy();
+  renderHome();
+}
